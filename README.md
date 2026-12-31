@@ -1,5 +1,13 @@
 # Roam Mobility Hub
 
+## Installable web app and provider workspace
+
+Roam includes a web app manifest, home-screen icons and a versioned service worker. Install from the app button or the browser's Add to Home Screen / Install app menu. The production app shell and demo search work offline after the first successful visit. Live quotes, provider websites and live tracking require a connection.
+
+The directory contains regional links for flights, trains, buses, taxis, bike rides, metro, ferries, car rentals and shuttles. Directory entries are links, not integrated inventory. Fare comparison includes connected provider quotes and user-entered notes, grouped by currency. Demo prices are excluded. Notes stay on the device.
+
+Run `npm test` and `npm run build` to check changes. GitHub Actions runs both on pushes and pull requests. Vercel deploys from the GitHub main branch.
+
 ## Vercel deployment
 
 Import this repository into Vercel. The included `vercel.json` builds the Vite frontend and `api/[...path].js` serves the Node API. Set Node.js 22 in project settings if prompted. Demo tracking works without a database on Vercel using a self-contained demo reference. Partner tracking requires `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Configure provider environment variables in the Vercel project settings when approved accounts are available. The default deployment uses demo inventory.

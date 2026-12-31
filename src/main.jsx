@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HeroArt, Icon } from './Illustrations'
+import { transportModes, createDemoOffers } from './demo'
+import { InstallApp } from './InstallApp'
+import { ProviderWorkspace } from './ProviderWorkspace'
 import './styles.css'
 import './platform.css'
 
-const modes=[['flight','Flights'],['train','Trains'],['bus','Buses'],['taxi','Taxis'],['bike','Bike rides']]
+const modes=transportModes
 const dateText=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const now=dateText(new Date())
 const initial={mode:'flight',origin:'Delhi',destination:'Mumbai',date:now,travelers:1}
@@ -14,6 +17,10 @@ async function api(path,body) {
   const data=await response.json()
   if(!response.ok)throw new Error(data.error||'Request failed.')
   return data
+}
+async function searchOffers(query){
+  try{return await api('/search',query)}
+  catch(e){if(e instanceof TypeError)return {offers:createDemoOffers(query)};throw e}
 }
 function readBookings(){
   try {const b=JSON.parse(localStorage.getItem('roam-mobility-bookings')||'[]');return Array.isArray(b)?b:[]} catch{return []}
@@ -29,7 +36,13 @@ function Tracking({booking}) {
   const [data,setData]=useState(null),[error,setError]=useState('')
   useEffect(()=>{
     let active=true
-    const refresh=()=>api('/demo-bookings/'+booking.id).then(d=>{if(active){setData(d);setError('')}}).catch(e=>{if(active)setError(e.message)})
+    const refresh=()=>{
+      if(booking.id.startsWith('offline-')){
+        const progress=Math.min(1,Math.max(0,(Date.now()-booking.createdAt)/120000))
+        setData({...booking,progress,status:progress>=1?'Completed':'Simulated en route'});return
+      }
+      api('/demo-bookings/'+booking.id).then(d=>{if(active){setData(d);setError('')}}).catch(e=>{if(active)setError(e.message)})
+    }
     refresh();const timer=setInterval(refresh,3000)
     return()=>{active=false;clearInterval(timer)}
   },[booking.id])
@@ -93,7 +106,7 @@ function App(){
   useEffect(()=>{
     api('/status').then(setStatus).catch(()=>{})
     const id=++requestId.current
-    api('/search',initial).then(d=>{if(id===requestId.current)setOffers(d.offers)}).catch(e=>{if(id===requestId.current)setError(e.message)}).finally(()=>{if(id===requestId.current)setBusy(false)})
+    searchOffers(initial).then(d=>{if(id===requestId.current)setOffers(d.offers)}).catch(e=>{if(id===requestId.current)setError(e.message)}).finally(()=>{if(id===requestId.current)setBusy(false)})
   },[])
   useEffect(()=>{try{localStorage.setItem('roam-mobility-bookings',JSON.stringify(bookings))}catch{}},[bookings])
   useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),4000);return()=>clearTimeout(t)},[notice])
@@ -103,14 +116,19 @@ function App(){
     if(form.origin.trim().toLowerCase()===form.destination.trim().toLowerCase()){setError('Choose two different locations.');return}
     const id=++requestId.current
     setBusy(true);setError('');setOffers([]);setQuery({...form})
-    try{const d=await api('/search',form);if(id===requestId.current)setOffers(d.offers)}catch(e){if(id===requestId.current)setError(e.message)}
+    try{const d=await searchOffers(form);if(id===requestId.current)setOffers(d.offers)}catch(e){if(id===requestId.current)setError(e.message)}
     finally{if(id===requestId.current)setBusy(false)}
     resultsRef.current?.scrollIntoView({behavior:'smooth',block:'start'})
   }
   async function bookDemo(offer){
     setModal(m=>({...m,busy:true,error:''}))
     try{
-      const b=await api('/demo-bookings',{mode:offer.mode,origin:offer.origin,destination:offer.destination,date:offer.date,travelers:offer.travelers})
+      const request={mode:offer.mode,origin:offer.origin,destination:offer.destination,date:offer.date,travelers:offer.travelers}
+      let b
+      try{b=await api('/demo-bookings',request)}catch(e){
+        if(!(e instanceof TypeError))throw e
+        b={...request,id:'offline-'+crypto.randomUUID(),createdAt:Date.now(),source:'demo'}
+      }
       setBookings(old=>[b,...old]);setModal({type:'track',booking:b});setNotice('Demo booking created.')
     }catch(e){setModal(m=>({...m,busy:false,error:e.message}))}
   }
@@ -130,7 +148,8 @@ function App(){
       <a className="brand" href="#top"><span className="brand-icon"><Icon name="compass" size={26}/></span>Roam<span className="brand-dot">.</span></a>
       <nav aria-label="Main navigation"><button className="nav-link active" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>Explore</button>
         <button className="nav-link" onClick={()=>setModal({type:'bookings'})}>My journeys</button>
-        <button className="saved-button" onClick={()=>setModal({type:'feed'})}><Icon name="pin" size={17}/> Live transit</button></nav>
+        <button className="nav-link" onClick={()=>document.getElementById('providers')?.scrollIntoView({behavior:'smooth'})}>Providers</button>
+        <button className="saved-button" onClick={()=>setModal({type:'feed'})}><Icon name="pin" size={17}/> Live transit</button><InstallApp/></nav>
     </div></header>
     <main id="top">
       <section className="hero hub-hero"><div className="hero-art-wrap"><HeroArt/></div>
@@ -173,9 +192,8 @@ function App(){
             <span className="muted">Quote only</span>}
           </article>)}</div>
         </section>
-        <section className="partner-section"><div className="kicker">PARTNER NETWORK</div><h2>Continue with a provider</h2><p>Visit the provider to check real availability and complete your booking. Coverage varies by region.</p>
-          <div className="partner-links">{[['Google Flights','https://www.google.com/travel/flights','flight'],['IRCTC','https://www.irctc.co.in/','train'],['redBus','https://www.redbus.in/','bus'],['Ola','https://www.olacabs.com/','taxi'],['Rapido','https://www.rapido.bike/','bike']].map(([name,url,icon])=><a key={name} href={url} target="_blank" rel="noreferrer"><Icon name={icon} size={18}/>{name} ↗</a>)}</div>
-        </section>
+        <aside className="travel-assist"><div className="head-icon"><Icon name="compass"/></div><div><strong>Planning tip</strong><p>{source==='demo'?'These options are examples. Check the provider directory for actual fares, then save quotes to compare them.':sorted.length?'Compare the total price and duration before continuing to the provider.':'Try another date or transport type if no services are available.'}</p></div></aside>
+        <ProviderWorkspace query={query} offers={offers}/>
       </div>
     </main>
     <footer><div className="container">Roam · Mobility Hub</div></footer>

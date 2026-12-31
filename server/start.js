@@ -6,7 +6,7 @@ import { createApi } from './api.js'
 
 const root=resolve(fileURLToPath(new URL('../dist',import.meta.url)))
 const api=createApi()
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'}
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json'}
 const server=createServer(async(req,res)=>{
   const serve=async()=>{
     try {

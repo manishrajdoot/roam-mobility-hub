@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test server/providers.test.js server/pwa.test.js",
     "preview": "vite preview",
     "start": "node --env-file-if-exists=.env server/start.js"
   },

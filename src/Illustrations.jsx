@@ -2,6 +2,10 @@ import React, { useId } from 'react'
 
 export function Icon({ name, size = 20, ...props }) {
   const paths = {
+    metro: <><rect x="5" y="3" width="14" height="16" rx="5"/><path d="M5 11h14M9 15h.1m6 0h.1M8 19l-3 3m11-3 3 3"/></>,
+    ferry: <><path d="m2 14 10-4 10 4-3 5H5Zm4-2V7h12v5M9 7V4h6v3M2 21q3-2 6 0t6 0 8 0"/></>,
+    car: <><path d="m4 12 2-6h12l2 6M3 12h18v7H3Zm3 7v3m12-3v3M8 15h1m6 0h1"/></>,
+    shuttle: <><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 12h18M8 6v6m8-6v6M6 19v3m12-3v3"/></>,
     flight: <path d="m22 3-7 9 2 8-2 1-4-7-5 4v3l-2 1-1-5-2-3 2-1 3 2 5-4-7-4 1-2 8 2 9-5Z"/>,
     train: <><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M8 18l-3 4m11-4 3 4M9 15h.1m6 0h.1M9 6h6"/></>,
     bus: <><rect x="3" y="4" width="18" height="15" rx="3"/><path d="M3 12h18M8 4v8m8-8v8M6 19v3m12-3v3M7 16h1m8 0h1"/></>,

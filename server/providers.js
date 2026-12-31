@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import { transportModes, createDemoOffers } from '../src/demo.js'
 
-export const modes = ['flight','train','bus','taxi','bike']
+export const modes = transportModes.map(([id])=>id)
 const partners = {
   flight: { name:'Google Flights', url:'https://www.google.com/travel/flights' },
   train: { name:'IRCTC', url:'https://www.irctc.co.in/' },
@@ -20,14 +21,7 @@ export function validateSearch(body) {
   return { mode:body.mode, origin, destination, date, travelers }
 }
 export function demoOffers(query) {
-  const names={ flight:['Skyline Air','Cloudway Air','Horizon Air'], train:['Metro Rail','Intercity Express','Regional Rail'], bus:['City Coach','Express Coach','Comfort Coach'], taxi:['City Cab','Comfort Cab','Premium Cab'], bike:['Moto Ride','City Bike','Moto Express'] }
-  const base={flight:4200,train:650,bus:480,taxi:390,bike:120}[query.mode]
-  const minutes={flight:110,train:240,bus:300,taxi:45,bike:35}[query.mode]
-  return names[query.mode].map((name,i)=>({
-    id:'demo-'+randomUUID(), provider:name, mode:query.mode, origin:query.origin, destination:query.destination,
-    date:query.date, travelers:query.travelers, price:(base+i*Math.round(base*.23))*query.travelers,
-    currency:'INR', minutes:minutes+i*15, source:'demo', partner:partners[query.mode]
-  }))
+  return createDemoOffers(query,randomUUID)
 }
 async function duffel(env,path,body) {
   const response=await fetch('https://api.duffel.com'+path,{
