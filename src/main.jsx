@@ -8,6 +8,7 @@ import { InstallApp } from './InstallApp'
 import { ProviderWorkspace } from './ProviderWorkspace'
 import { TripWorkspace } from './TripWorkspace'
 import { TravelTools, ReminderWatcher } from './TravelTools.jsx'
+import { JourneyDashboard } from './JourneyDashboard'
 import { translate } from './language'
 import './styles.css'
 import './platform.css'
@@ -20,7 +21,7 @@ class GlobeFallback extends React.Component {
   static getDerivedStateFromError(){return {failed:true}}
   render(){return this.state.failed?<HeroArt/>:this.props.children}
 }
-function DeferredRouteMap({query,status}){
+function DeferredRouteMap({query,status,lang}){
   const host=useRef(null)
   const [ready,setReady]=useState(false)
   useEffect(()=>{
@@ -32,7 +33,7 @@ function DeferredRouteMap({query,status}){
     return()=>observer.disconnect()
   },[])
   return <div ref={host}>{ready?
-    <Suspense fallback={<p className="map-placeholder" role="status">Loading journey map…</p>}><RouteMap query={query} status={status}/></Suspense>:
+    <Suspense fallback={<p className="map-placeholder" role="status">Loading journey map…</p>}><RouteMap query={query} status={status} lang={lang}/></Suspense>:
     <p className="map-placeholder">Journey map loads as you scroll.</p>}</div>
 }
 
@@ -217,26 +218,26 @@ function App(){
               <button className="primary" disabled={busy}><Icon name="search" size={18}/>{busy?t('searching','Searching…'):t('search','Search journeys')}</button></div>
           </form>
         </section>
-        <DeferredRouteMap query={query} status={status}/>
+        <DeferredRouteMap query={query} status={status} lang={lang}/>
         <section className="results hub-results" ref={resultsRef}>
-          <div className="section-top"><div><div className="kicker">JOURNEY OPTIONS</div><h2>{query.origin} <span className="heading-arrow">→</span> {query.destination}</h2>
+          <div className="section-top"><div><div className="kicker">{t('journeyOptions','JOURNEY OPTIONS')}</div><h2>{query.origin} <span className="heading-arrow">→</span> {query.destination}</h2>
             <p>{busy?'Searching providers…':sorted.length+' options'} · {query.date} · {query.travelers} traveler{query.travelers===1?'':'s'}</p></div>
             <div className="result-tools">{query.mode==='all'&&<select aria-label="Filter transport" value={modeFilter} onChange={e=>{setModeFilter(e.target.value);setLimit(9)}}><option value="all">All modes</option>{transportModes.map(([m,l])=><option key={m} value={m}>{l}</option>)}</select>}
-              <select aria-label="Sort results" value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">Recommended</option><option value="low">Price by currency</option><option value="fast">Shortest duration</option></select></div>
+              <select aria-label="Sort results" value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">{t('recommended','Recommended')}</option><option value="low">{t('price','Price by currency')}</option><option value="fast">{t('shortest','Shortest duration')}</option></select></div>
           </div>
           {offline&&<p className="empty">Offline mode · Showing sample journeys only.</p>}
           {unavailable.length>0&&<p className="empty">Some providers could not be reached: {unavailable.join(', ')}. Other results are shown.</p>}
           {!busy&&source&&<div className={'source-banner '+(source==='demo'||source==='mixed'?'demo':'')}><span className="source-dot"/>{source==='demo'?'Demo inventory · Prices and schedules are simulated':source==='mixed'?'Mixed sources · Check the label on each option':source==='duffel-test'?'Duffel sandbox · Test offers only':source==='partner'?'Partner inventory · Confirm availability at checkout':'Duffel live search · Availability may change'}</div>}
           {error&&<div className="empty error" role="alert">{error}</div>}
           {!busy&&!error&&!sorted.length&&<div className="empty">No live quotes are available for this search. Connected providers may be limited. Open a provider to check current availability and fares.</div>}
-          {!busy&&<ProviderHandoff key={query.origin+'|'+query.destination+'|'+query.mode} query={query} status={status}/>}
+          {!busy&&<ProviderHandoff key={query.origin+'|'+query.destination+'|'+query.mode} query={query} status={status} lang={lang}/>}
           <div className="journey-list">{sorted.slice(0,limit).map((o,i)=><article className="journey-card" key={o.id}>
             <div className="journey-icon"><Icon name={o.mode} size={25}/></div>
             <div className="journey-info"><div className="journey-name"><h3>{o.provider}</h3>{i===0&&<span className="best">Option 1</span>}</div>
               <p>{o.origin} <span className="heading-arrow">→</span> {o.destination} · {o.minutes?o.minutes+' min':o.duration||'Duration varies'}</p>
               <span className="muted">{transportModes.find(([m])=>m===o.mode)?.[1]} · {o.source==='demo'?'Simulated service':o.source==='duffel-test'?'Sandbox flight':o.source==='partner'?'Partner quote':'Airline offer'}</span></div>
-            <div className="journey-price"><small>Total estimate</small><strong>{formatMoney(o.price,o.currency)}</strong></div>
-            <div className="journey-actions"><button className="outline" onClick={()=>setModal({type:'trips',offer:o})}>Add to trip</button>
+            <div className="journey-price"><small>{t('totalEstimate','Total estimate')}</small><strong>{formatMoney(o.price,o.currency)}</strong></div>
+            <div className="journey-actions"><button className="outline" onClick={()=>setModal({type:'trips',offer:o})}>{t('addTrip','Add to trip')}</button>
             {o.source==='demo'?<button className="plan-button" onClick={()=>setModal({type:'book',offer:o})}>Try booking <Icon name="arrow" size={17}/></button>:
             o.source==='partner'?<button className="plan-button" onClick={()=>setModal({type:'partner',offer:o})}>Continue <Icon name="arrow" size={17}/></button>:
             o.source==='duffel-test'&&o.travelers===1?<button className="plan-button" onClick={()=>setModal({type:'checkout',offer:o})}>Test booking</button>:
@@ -244,13 +245,13 @@ function App(){
           </article>)}</div>
           {sorted.length>limit&&<button className="outline load-more" onClick={()=>setLimit(n=>n+9)}>Show more options</button>}
         </section>
-        <aside className="travel-assist"><div className="head-icon"><Icon name="compass"/></div><div><strong>Planning tip</strong><p>{source==='demo'?'These options are examples. Check the provider directory for actual fares, then save quotes to compare them.':sorted.length?'Compare the total price and duration before continuing to the provider.':'Try another date or transport type if no services are available.'}</p></div></aside>
-        <ProviderWorkspace query={query} offers={offers}/>
+        <aside className="travel-assist"><div className="head-icon"><Icon name="compass"/></div><div><strong>{t('planningTip','Planning tip')}</strong><p>{source==='demo'?'These options are examples. Check the provider directory for actual fares, then save quotes to compare them.':sorted.length?'Compare the total price and duration before continuing to the provider.':'Try another date or transport type if no services are available.'}</p></div></aside>
+        <ProviderWorkspace query={query} offers={offers} lang={lang}/>
       </div>
     </main>
     <footer><div className="container">Roam · Mobility Hub</div></footer>
     {notice&&<div className="toast" role="status">{notice}</div>}
-    {modal?.type==='tools'&&<Dialog title={t('planner','Trip planner')} close={()=>setModal(null)}><TravelTools lang={lang} onNotice={setNotice} initialTab={modal.tab||'smart'}/></Dialog>}
+    {modal?.type==='tools'&&<Dialog title={t('planner','Trip planner')} close={()=>setModal(null)}><TravelTools lang={lang} status={status} onNotice={setNotice} initialTab={modal.tab||'smart'}/></Dialog>}
     {modal?.type==='trips'&&<Dialog title="Trip planner" close={()=>setModal(null)}><TripWorkspace offer={modal.offer} onNotice={setNotice}/></Dialog>}
     {modal?.type==='book'&&<Dialog title="Try a demo booking" close={()=>setModal(null)}>
       <p className="muted">This creates a simulated journey. No ticket or payment is made.</p><h3>{modal.offer.origin} → {modal.offer.destination}</h3>
@@ -268,11 +269,10 @@ function App(){
       {modal.session.trackingId&&<button className="outline" onClick={()=>setModal({type:'partner-track',id:modal.session.trackingId})}>View status</button>}</div>
     </Dialog>}
     {modal?.type==='partner-track'&&<Dialog title="Provider tracking" close={()=>setModal(null)}><PartnerTracking id={modal.id}/></Dialog>}
-    {modal?.type==='bookings'&&<Dialog title="My journeys" close={()=>setModal(null)}>
-      <button className="outline" onClick={()=>setModal({type:'tools',tab:'wallet'})}>{t('wallet','Travel wallet')}</button>
-      {!bookings.length?<div className="empty">Your demo journeys will appear here after a trial booking.</div>:
-      <div className="plan-list">{bookings.map(b=><div className="plan-item" key={b.id}><strong>{b.origin} → {b.destination}</strong><p className="muted">{b.id} · {b.source==='partner'?'Partner session':'Demo'} · {b.date}</p>
-        <div className="result-tools"><button className="outline" onClick={()=>setModal(b.source==='partner'?{type:'partner-track',id:b.id}:{type:'track',booking:b})}>Track</button><button className="text-button" onClick={()=>setBookings(old=>old.filter(x=>x.id!==b.id))}>Remove</button></div></div>)}</div>}
+    {modal?.type==='bookings'&&<Dialog title={t('journeys','My journeys')} close={()=>setModal(null)}>
+      <JourneyDashboard lang={lang} bookings={bookings} onWallet={()=>setModal({type:'tools',tab:'wallet'})}
+        onTrack={b=>setModal(b.source==='partner'?{type:'partner-track',id:b.id}:{type:'track',booking:b})}
+        onRemove={id=>setBookings(old=>old.filter(x=>x.id!==id))}/>
     </Dialog>}
     {modal?.type==='feed'&&<Dialog title="Live transit feed" close={()=>setModal(null)}><TransitFeed/></Dialog>}
     {modal?.type==='checkout'&&<Dialog title="Duffel test booking" close={()=>setModal(null)}><TestCheckout offer={modal.offer} close={()=>setModal(null)} onDone={order=>{setModal({type:'order',order});setNotice('Test order created.')}}/></Dialog>}

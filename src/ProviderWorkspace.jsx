@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect } from 'react'
 import { catalog, regions } from './catalog'
 import { transportModes } from './demo'
 import { Icon } from './Illustrations'
+import { translate } from './language'
 
 const key='roam-fare-notes-v1'
 const currencies=['INR','USD','EUR','GBP','AED','SGD']
@@ -9,7 +10,8 @@ const format=(amount,currency)=>new Intl.NumberFormat('en',{style:'currency',cur
 const sameRoute=(a,b)=>['origin','destination','date','travelers'].every(k=>String(a[k]).trim().toLowerCase()===String(b[k]).trim().toLowerCase())
 function readNotes(){try{const n=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(n)?n:[]}catch{return []}}
 
-export function ProviderWorkspace({query,offers}){
+export function ProviderWorkspace({query,offers,lang}){
+  const t=(k,f)=>translate(lang,k,f)
   const [tab,setTab]=useState('directory'),[region,setRegion]=useState('All'),[mode,setMode]=useState('All'),[search,setSearch]=useState('')
   const [notes,setNotes]=useState(readNotes),[name,setName]=useState(''),[amount,setAmount]=useState(''),[currency,setCurrency]=useState('INR')
   const [storageError,setStorageError]=useState(false)
@@ -26,16 +28,16 @@ export function ProviderWorkspace({query,offers}){
     setName('');setAmount('')
   }
   return <section className="provider-workspace" id="providers">
-    <div className="section-top"><div><div className="kicker">TRAVEL WORKSPACE</div><h2>Provider directory</h2><p>Find official booking sites and compare quotes for your route.</p></div></div>
+    <div className="section-top"><div><div className="kicker">TRAVEL WORKSPACE</div><h2>{t('providerDirectory','Provider directory')}</h2><p>Find official booking sites and compare quotes for your route.</p></div></div>
     <div className="workspace-tabs" role="group" aria-label="Provider workspace view">
-      <button className={'chip '+(tab==='directory'?'selected':'')} aria-pressed={tab==='directory'} onClick={()=>setTab('directory')}>Browse providers</button>
-      <button className={'chip '+(tab==='quotes'?'selected':'')} aria-pressed={tab==='quotes'} onClick={()=>setTab('quotes')}>Fare comparison ({rows.length})</button>
+      <button className={'chip '+(tab==='directory'?'selected':'')} aria-pressed={tab==='directory'} onClick={()=>setTab('directory')}>{t('browse','Browse providers')}</button>
+      <button className={'chip '+(tab==='quotes'?'selected':'')} aria-pressed={tab==='quotes'} onClick={()=>setTab('quotes')}>{t('compare','Fare comparison')} ({rows.length})</button>
     </div>
     {tab==='directory'?<>
       <div className="directory-filters">
-        <label>Region<select value={region} onChange={e=>setRegion(e.target.value)}><option>All</option>{regions.map(r=><option key={r}>{r}</option>)}</select></label>
-        <label>Transport<select value={mode} onChange={e=>setMode(e.target.value)}><option>All</option>{transportModes.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-        <label>Provider name<input placeholder="Search providers" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+        <label>{t('region','Region')}<select value={region} onChange={e=>setRegion(e.target.value)}><option>All</option>{regions.map(r=><option key={r}>{r}</option>)}</select></label>
+        <label>{t('transportType','Transport')}<select value={mode} onChange={e=>setMode(e.target.value)}><option>All</option>{transportModes.map(([id,label])=><option key={id} value={id}>{t(id,label)}</option>)}</select></label>
+        <label>{t('providerName','Provider name')}<input placeholder="Search providers" value={search} onChange={e=>setSearch(e.target.value)}/></label>
       </div>
       <p className="muted">{directory.length} providers · Regional coverage varies. Visit the provider for current availability and prices.</p>
       <div className="directory-grid">{directory.map(p=><a className="directory-card" href={p.url} target="_blank" rel="noreferrer" key={p.name}>

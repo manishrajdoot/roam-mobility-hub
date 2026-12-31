@@ -4,8 +4,10 @@ import { transportModes } from './demo'
 import { cityPoint, mapsLink, uberLink } from './geo'
 import { searchLink } from './searchLinks'
 import { Icon } from './Illustrations'
+import { translate } from './language'
 
-export function ProviderHandoff({query,status}){
+export function ProviderHandoff({query,status,lang}){
+  const t=(k,f)=>translate(lang,k,f)
   const [mode,setMode]=useState(query.mode==='all'?'all':query.mode)
   const [copyState,setCopyState]=useState('')
   const [expanded,setExpanded]=useState(false)
@@ -26,7 +28,7 @@ export function ProviderHandoff({query,status}){
   }
   return <section className="handoff-workspace" aria-labelledby="handoffTitle">
     <div className="handoff-heading">
-      <div><div className="kicker">PROVIDER WORKSPACE</div><h3 id="handoffTitle">Continue with a provider</h3></div>
+      <div><div className="kicker">PROVIDER WORKSPACE</div><h3 id="handoffTitle">{t('continueProvider','Continue with a provider')}</h3></div>
       <span className="handoff-tag">Your route</span>
     </div>
     <p className="handoff-route">{routeText}</p>
@@ -34,14 +36,14 @@ export function ProviderHandoff({query,status}){
     <div className="handoff-actions">
       <a className="primary" href={mapsLink(query.origin,query.destination,'transit')} target="_blank" rel="noreferrer">Transit directions ↗</a>
       <a className="outline" href={mapsLink(query.origin,query.destination,'driving')} target="_blank" rel="noreferrer">Driving directions ↗</a>
-      <button className="outline" onClick={copyRoute}>Copy route</button>
-      <button className="outline" onClick={shareRoute}>Copy search link</button>
+      <button className="outline" onClick={copyRoute}>{t('copyRoute','Copy route')}</button>
+      <button className="outline" onClick={shareRoute}>{t('copyLink','Copy search link')}</button>
     </div>
     {copyState&&<p className="muted" role="status">{copyState}</p>}
-    <label className="handoff-filter">Transport
+    <label className="handoff-filter">{t('transportType','Transport')}
       <select value={mode} onChange={e=>{setMode(e.target.value);setExpanded(false)}}>
         <option value="all">All providers</option>
-        {transportModes.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        {transportModes.map(([id,label])=><option key={id} value={id}>{t(id,label)}</option>)}
       </select>
     </label>
     <div className="handoff-provider-grid">

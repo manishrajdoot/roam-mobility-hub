@@ -44,6 +44,13 @@
 .handoff-provider .external { margin-left:auto }
 .language-toggle { white-space:nowrap; padding:6px 9px; font-size:13px }
 .travel-tools { display:grid; gap:14px }
+.journey-dashboard { display:grid; gap:13px }
+.dashboard-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.dashboard-stats div { background:#eaf3e6; border-radius:12px; padding:12px; color:var(--green) }
+.dashboard-stats strong,.dashboard-stats span { display:block }
+.dashboard-stats strong { font-size:24px }
+.dashboard-stats span { font-size:12px }
+.service-row { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); padding:7px 0; font-size:14px }
 .travel-tools .workspace-tabs { margin:0 }
 .tool-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:end }
 .tool-form label { min-width:0 }

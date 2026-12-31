@@ -19,5 +19,20 @@ const hi={
   reminderTitle:'रिमाइंडर का नाम',time:'तारीख और समय',notify:'नोटिफिकेशन चालू करें',
   reminderHint:'ऐप खुला रहने पर रिमाइंडर दिखेगा। कैलेंडर में जोड़ने के लिए फ़ाइल डाउनलोड करें।',
   calendar:'कैलेंडर फ़ाइल',close:'बंद करें',planSaved:'योजना सेव हो गई।',storageError:'डिवाइस स्टोरेज उपलब्ध नहीं है।'
+  ,dashboardHint:'इस डिवाइस पर सेव प्रोवाइडर सत्र और बुकिंग नोट। नोट और उनकी स्थिति आप दर्ज करते हैं।',
+  sessions:'प्रोवाइडर सत्र',notes:'बुकिंग नोट',refundPending:'रिफंड लंबित',filter:'फ़िल्टर',allItems:'सभी एंट्री',
+  addNote:'बुकिंग नोट जोड़ें',noEntries:'इस सूची में अभी कोई एंट्री नहीं है।',partnerSession:'पार्टनर सत्र',demo:'डेमो',
+  manualStatus:'आपके द्वारा दर्ज स्थिति',statusUnknown:'अज्ञात',planned:'योजनाबद्ध',confirmed:'पुष्ट',cancelled:'रद्द',refunded:'रिफंड हो गया',track:'स्थिति देखें',
+  journeyMap:'यात्रा का नक्शा',gpsOff:'GPS बंद',gpsOn:'GPS चालू',enableGps:'GPS चालू करें',stopGps:'GPS बंद करें',
+  follow:'मेरी लोकेशन दिखाएँ',stopFollow:'फ़ॉलो बंद करें',setStart:'शुरुआत चुनें',setEnd:'गंतव्य चुनें',useGps:'GPS को शुरुआत बनाएँ',
+  roadProfile:'सड़क का प्रकार',driving:'ड्राइविंग',cycling:'साइकिल',walking:'पैदल',directions:'दिशाएँ खोलें',
+  routeWorkspace:'रूट वर्कस्पेस',direct:'सीधी दूरी',approx:'अनुमानित',providerDirectory:'प्रोवाइडर डायरेक्टरी',
+  continueProvider:'प्रोवाइडर के साथ आगे बढ़ें',copyRoute:'रूट कॉपी करें',copyLink:'सर्च लिंक कॉपी करें',
+  browse:'प्रोवाइडर देखें',compare:'किराए की तुलना',region:'क्षेत्र',transportType:'यातायात',providerName:'प्रोवाइडर का नाम',
+  journeyOptions:'यात्रा विकल्प',recommended:'सुझाए गए',price:'मुद्रा के अनुसार कीमत',shortest:'कम समय',
+  addTrip:'ट्रिप में जोड़ें',totalEstimate:'कुल अनुमान',planningTip:'योजना सुझाव',
+  services:'सेवा सारांश',serviceHint:'सर्वर पर उपलब्ध इंटीग्रेशन का कॉन्फ़िगरेशन। खोज के समय उपलब्धता जाँची जाती है।',
+  statusUnavailable:'सर्वर की स्थिति उपलब्ध नहीं है।',configured:'कॉन्फ़िगर किया गया',notConfigured:'कॉन्फ़िगर नहीं है',
+  gatewayModes:'पार्टनर गेटवे',noneConfigured:'कोई कॉन्फ़िगर नहीं है'
 }
 export function translate(lang,key,fallback=key){return lang==='hi'?(hi[key]||fallback):fallback}

@@ -38,7 +38,7 @@ export function ReminderWatcher({onNotice}){
   },[onNotice])
   return null
 }
-export function TravelTools({lang,onNotice,initialTab='smart'}){
+export function TravelTools({lang,onNotice,initialTab='smart',status}){
   const t=(k,f)=>translate(lang,k,f)
   const [tab,setTab]=useState(initialTab),[data,setData]=useState(readTools),[error,setError]=useState('')
   const [form,setForm]=useState({title:'',origin:'Jaipur',destination:'Delhi',date:localDate(),days:3,travelers:1,budget:15000,currency:'INR'})
@@ -90,10 +90,21 @@ export function TravelTools({lang,onNotice,initialTab='smart'}){
   </div>
   return <div className="travel-tools">
     <div className="workspace-tabs" role="group" aria-label={t('tools','Travel tools')}>
-      {[['smart','Smart plan'],['overview','Overview'],['saved','Saved trips'],['wallet','Travel wallet'],['reminders','Reminders']].map(([k,label])=>
+      {[['smart','Smart plan'],['overview','Overview'],['saved','Saved trips'],['wallet','Travel wallet'],['reminders','Reminders'],['services','Service overview']].map(([k,label])=>
         <button key={k} className={'chip '+(tab===k?'selected':'')} aria-pressed={tab===k} onClick={()=>{setTab(k);setError('')}}>{t(k,label)}</button>)}
     </div>
     {error&&<p className="error" role="alert">{error}</p>}
+    {tab==='services'&&<>
+      <p className="muted">{t('serviceHint','Integration configuration reported by the server. Availability is checked when a search is made.')}</p>
+      {!status?<p className="empty">{t('statusUnavailable','Server status is unavailable.')}</p>:<div className="tool-card">
+        {[[t('flight','Flights'),status.flight==='unconfigured'?false:true],
+          [t('journeyMap','Journey map'),status.maps?.routing],
+          [t('transit','Live transit'),status.transit==='configured']].map(([label,configured])=>
+          <div className="service-row" key={label}><strong>{label}</strong><span>{configured?t('configured','Configured'):t('notConfigured','Not configured')}</span></div>)}
+        <strong>{t('gatewayModes','Partner gateways')}</strong>
+        {status.gateways?.length?<p>{status.gateways.map(m=>t(m,m)).join(' · ')}</p>:<p>{t('noneConfigured','None configured')}</p>}
+      </div>}
+    </>}
     {tab==='overview'&&<>
       <p className="muted">{t('local','Saved on this device.')}</p>
       <div className="budget-split">

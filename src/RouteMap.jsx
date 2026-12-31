@@ -4,6 +4,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { cityPoint, distanceKm, greatCircle, mapsLink, uberLink } from './geo'
 import { Icon } from './Illustrations'
+import { translate } from './language'
 
 const tileUrl=import.meta.env.VITE_MAP_TILE_URL||'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const attribution=import.meta.env.VITE_MAP_ATTRIBUTION||'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -27,7 +28,8 @@ function MapEvents({points,follow,position,pick,onPick}){
   },[map,a?.lat,a?.lng,b?.lat,b?.lng,follow,follow?position?.lat:null,follow?position?.lng:null])
   return null
 }
-export default function RouteMap({query,form,status}){
+export default function RouteMap({query,form,status,lang}){
+  const t=(k,f)=>translate(lang,k,f)
   const [points,setPoints]=useState(()=>[cityPoint(query.origin),cityPoint(query.destination)])
   const [position,setPosition]=useState(null),[gpsOn,setGpsOn]=useState(false),[follow,setFollow]=useState(false)
   const [pick,setPick]=useState(null),[route,setRoute]=useState(null),[roadMode,setRoadMode]=useState('taxi')
@@ -111,8 +113,8 @@ export default function RouteMap({query,form,status}){
   const uber=uberLink(status?.maps?.uberClientId,points[0],points[1])
   const navigationMode=roadMode==='walk'?'walking':roadMode==='bike'?'bicycling':'driving'
   return <section className="map-workspace" aria-labelledby="mapTitle">
-    <div className="map-heading"><div><div className="kicker">ROUTE WORKSPACE</div><h2 id="mapTitle">Journey map</h2></div>
-      <span className={'gps-status '+(gpsOn?'on':'')}>{gpsOn?'GPS active':'GPS off'}</span></div>
+    <div className="map-heading"><div><div className="kicker">{t('routeWorkspace','ROUTE WORKSPACE')}</div><h2 id="mapTitle">{t('journeyMap','Journey map')}</h2></div>
+      <span className={'gps-status '+(gpsOn?'on':'')}>{gpsOn?t('gpsOn','GPS active'):t('gpsOff','GPS off')}</span></div>
     <div className="map-layout">
       <div className="map-frame">
         <MapContainer center={[22,75]} zoom={4} scrollWheelZoom={false} className="leaflet-map">
@@ -130,18 +132,18 @@ export default function RouteMap({query,form,status}){
         <strong>{points[0]?.label||query.origin} → {points[1]?.label||query.destination}</strong>
         <p className="muted">{route?(route.distance/1000).toFixed(1)+' km by road · '+Math.round(route.duration/60)+' min':distance!=null?distance.toFixed(0)+' km direct distance · approximate':'Select both locations to display a route.'}</p>
         {!route&&<p className="muted">Dashed lines show a geographic overview, not a navigable route.</p>}
-        <div className="result-tools"><button className="outline" onClick={gpsOn?stopGps:startGps}>{gpsOn?'Stop GPS':'Enable GPS'}</button>
-          {gpsOn&&<button className="outline" onClick={()=>setFollow(v=>!v)}>{follow?'Stop follow':'Follow me'}</button>}</div>
+        <div className="result-tools"><button className="outline" onClick={gpsOn?stopGps:startGps}>{gpsOn?t('stopGps','Stop GPS'):t('enableGps','Enable GPS')}</button>
+          {gpsOn&&<button className="outline" onClick={()=>setFollow(v=>!v)}>{follow?t('stopFollow','Stop follow'):t('follow','Follow me')}</button>}</div>
         {position&&<p className="muted">Location accuracy ±{Math.round(position.accuracy)} m</p>}
-        <div className="result-tools"><button className="outline" onClick={()=>setPick(0)}>Set start</button><button className="outline" onClick={()=>setPick(1)}>Set end</button>
-          {position&&<button className="outline" onClick={()=>changePoint(0,position)}>Use GPS as start</button>}</div>
+        <div className="result-tools"><button className="outline" onClick={()=>setPick(0)}>{t('setStart','Set start')}</button><button className="outline" onClick={()=>setPick(1)}>{t('setEnd','Set end')}</button>
+          {position&&<button className="outline" onClick={()=>changePoint(0,position)}>{t('useGps','Use GPS as start')}</button>}</div>
         {status?.maps?.routing&&<button className="outline" disabled={loading} onClick={resolvePlaces}>Find entered places</button>}
         {choices&&choices.map((list,i)=><label key={i}>{i===0?'Start match':'End match'}<select value={Math.max(0,list.indexOf(points[i]))} onChange={e=>changePoint(i,list[Number(e.target.value)])}>
           {list.map((p,j)=><option key={j} value={j}>{p.label}</option>)}</select></label>)}
-        <label>Road profile<select value={roadMode} onChange={e=>{setRoadMode(e.target.value);setRoute(null);setStep(0)}}>
-          <option value="taxi">Driving</option><option value="bike">Cycling</option><option value="walk">Walking</option></select></label>
+        <label>{t('roadProfile','Road profile')}<select value={roadMode} onChange={e=>{setRoadMode(e.target.value);setRoute(null);setStep(0)}}>
+          <option value="taxi">{t('driving','Driving')}</option><option value="bike">{t('cycling','Cycling')}</option><option value="walk">{t('walking','Walking')}</option></select></label>
         {status?.maps?.routing&&<button className="primary" disabled={loading} onClick={road}>{loading?'Loading…':'Get road directions'}</button>}
-        <a className="outline map-link" href={mapsLink(origin,destination,navigationMode)} target="_blank" rel="noreferrer">Open directions ↗</a>
+        <a className="outline map-link" href={mapsLink(origin,destination,navigationMode)} target="_blank" rel="noreferrer">{t('directions','Open directions')} ↗</a>
         {uber&&<a className="outline map-link" href={uber} target="_blank" rel="noreferrer">Open Uber with route ↗</a>}
         {route?.steps?.length>0&&<div className="directions-list"><strong>Directions</strong><p>{route.steps[step]?.instruction}</p>
           <div className="result-tools"><button className="outline" onClick={toggleVoice}>{voice?'Voice on':'Enable voice'}</button>
