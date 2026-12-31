@@ -16,7 +16,7 @@ export function ProviderWorkspace({query,offers}){
   useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(notes));setStorageError(false)}catch{setStorageError(true)}},[notes])
   const directory=useMemo(()=>catalog.filter(p=>(region==='All'||p.region===region||p.region==='Global')&&(mode==='All'||p.mode===mode)&&p.name.toLowerCase().includes(search.toLowerCase().trim())),[region,mode,search])
   const routeNotes=notes.filter(n=>sameRoute(n,query))
-  const providerOffers=offers.filter(o=>o.source!=='demo').map(o=>({id:o.id,name:o.provider,amount:o.price,currency:o.currency,source:'Provider quote'}))
+  const providerOffers=offers.filter(o=>o.source==='partner'||o.source==='duffel-live').map(o=>({id:o.id,name:o.provider,amount:o.price,currency:o.currency,source:'Provider quote'}))
   const rows=[...providerOffers,...routeNotes.map(n=>({...n,source:'Your note'}))]
   const groups=[...new Set(rows.map(r=>r.currency))]
   function add(e){

@@ -1,5 +1,11 @@
 # Roam Mobility Hub
 
+## Multimodal trip planning
+
+Choose All modes to search transport types together. Results can be filtered by mode and sorted by duration or price within each currency. Provider failures are reported separately. Add any result to a local trip plan, add manual legs and notes, and export an itinerary or JSON backup. Backups can be imported on another device.
+
+Trip plans are stored in the current browser. They do not reserve tickets or synchronize automatically between devices. Demo estimates remain labeled in trip plans.
+
 ## Installable web app and provider workspace
 
 Roam includes a web app manifest, home-screen icons and a versioned service worker. Install from the app button or the browser's Add to Home Screen / Install app menu. The production app shell and demo search work offline after the first successful visit. Live quotes, provider websites and live tracking require a connection.

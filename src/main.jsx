@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HeroArt, Icon } from './Illustrations'
-import { transportModes, createDemoOffers } from './demo'
+import { transportModes, searchModes, createDemoOffers } from './demo'
 import { InstallApp } from './InstallApp'
 import { ProviderWorkspace } from './ProviderWorkspace'
+import { TripWorkspace } from './TripWorkspace'
 import './styles.css'
 import './platform.css'
 
-const modes=transportModes
+const modes=searchModes
 const dateText=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const now=dateText(new Date())
 const initial={mode:'flight',origin:'Delhi',destination:'Mumbai',date:now,travelers:1}
@@ -20,7 +21,7 @@ async function api(path,body) {
 }
 async function searchOffers(query){
   try{return await api('/search',query)}
-  catch(e){if(e instanceof TypeError)return {offers:createDemoOffers(query)};throw e}
+  catch(e){if(e instanceof TypeError)return {offers:createDemoOffers(query),offline:true};throw e}
 }
 function readBookings(){
   try {const b=JSON.parse(localStorage.getItem('roam-mobility-bookings')||'[]');return Array.isArray(b)?b:[]} catch{return []}
@@ -102,11 +103,13 @@ function App(){
   const [offers,setOffers]=useState([]),[status,setStatus]=useState(null),[busy,setBusy]=useState(true),[error,setError]=useState('')
   const [bookings,setBookings]=useState(readBookings),[modal,setModal]=useState(null),[notice,setNotice]=useState('')
   const [sort,setSort]=useState('recommended')
+  const [modeFilter,setModeFilter]=useState('all'),[limit,setLimit]=useState(9)
+  const [unavailable,setUnavailable]=useState([]),[offline,setOffline]=useState(false)
   const requestId=useRef(0), resultsRef=useRef(null)
   useEffect(()=>{
     api('/status').then(setStatus).catch(()=>{})
     const id=++requestId.current
-    searchOffers(initial).then(d=>{if(id===requestId.current)setOffers(d.offers)}).catch(e=>{if(id===requestId.current)setError(e.message)}).finally(()=>{if(id===requestId.current)setBusy(false)})
+    searchOffers(initial).then(d=>{if(id===requestId.current){setOffers(d.offers);setUnavailable(d.unavailable||[]);setOffline(Boolean(d.offline))}}).catch(e=>{if(id===requestId.current)setError(e.message)}).finally(()=>{if(id===requestId.current)setBusy(false)})
   },[])
   useEffect(()=>{try{localStorage.setItem('roam-mobility-bookings',JSON.stringify(bookings))}catch{}},[bookings])
   useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),4000);return()=>clearTimeout(t)},[notice])
@@ -115,8 +118,8 @@ function App(){
     e.preventDefault()
     if(form.origin.trim().toLowerCase()===form.destination.trim().toLowerCase()){setError('Choose two different locations.');return}
     const id=++requestId.current
-    setBusy(true);setError('');setOffers([]);setQuery({...form})
-    try{const d=await searchOffers(form);if(id===requestId.current)setOffers(d.offers)}catch(e){if(id===requestId.current)setError(e.message)}
+    setBusy(true);setError('');setOffers([]);setQuery({...form});setModeFilter('all');setLimit(9);setUnavailable([]);setOffline(false)
+    try{const d=await searchOffers(form);if(id===requestId.current){setOffers(d.offers);setUnavailable(d.unavailable||[]);setOffline(Boolean(d.offline))}}catch(e){if(id===requestId.current)setError(e.message)}
     finally{if(id===requestId.current)setBusy(false)}
     resultsRef.current?.scrollIntoView({behavior:'smooth',block:'start'})
   }
@@ -141,12 +144,22 @@ function App(){
     }catch(e){setModal(m=>({...m,busy:false,error:e.message}))}
   }
   function selectMode(mode){update('mode',mode)}
-  const sorted=[...offers].sort((a,b)=>sort==='low'?a.price-b.price:sort==='fast'?(a.minutes||0)-(b.minutes||0):0)
-  const source=offers[0]?.source
+  const sorted=offers.filter(o=>modeFilter==='all'||o.mode===modeFilter).sort((a,b)=>{
+    if(sort==='fast')return (a.minutes??Infinity)-(b.minutes??Infinity)
+    if(sort==='low'){
+      if(a.source==='demo'&&b.source!=='demo')return 1
+      if(b.source==='demo'&&a.source!=='demo')return -1
+      return a.currency.localeCompare(b.currency)||a.price-b.price
+    }
+    return Number(a.source==='demo')-Number(b.source==='demo')
+  })
+  const sources=[...new Set(offers.map(o=>o.source))]
+  const source=sources.length===1?sources[0]:sources.length?'mixed':null
   return <>
     <header className="hub-header"><div className="container nav">
       <a className="brand" href="#top"><span className="brand-icon"><Icon name="compass" size={26}/></span>Roam<span className="brand-dot">.</span></a>
       <nav aria-label="Main navigation"><button className="nav-link active" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>Explore</button>
+        <button className="nav-link" onClick={()=>setModal({type:'trips'})}>Trip planner</button>
         <button className="nav-link" onClick={()=>setModal({type:'bookings'})}>My journeys</button>
         <button className="nav-link" onClick={()=>document.getElementById('providers')?.scrollIntoView({behavior:'smooth'})}>Providers</button>
         <button className="saved-button" onClick={()=>setModal({type:'feed'})}><Icon name="pin" size={17}/> Live transit</button><InstallApp/></nav>
@@ -175,22 +188,27 @@ function App(){
         <section className="results hub-results" ref={resultsRef}>
           <div className="section-top"><div><div className="kicker">JOURNEY OPTIONS</div><h2>{query.origin} <span className="heading-arrow">→</span> {query.destination}</h2>
             <p>{busy?'Searching providers…':sorted.length+' options'} · {query.date} · {query.travelers} traveler{query.travelers===1?'':'s'}</p></div>
-            <div className="result-tools"><select aria-label="Sort results" value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">Recommended</option><option value="low">Lowest price</option><option value="fast">Shortest duration</option></select></div>
+            <div className="result-tools">{query.mode==='all'&&<select aria-label="Filter transport" value={modeFilter} onChange={e=>{setModeFilter(e.target.value);setLimit(9)}}><option value="all">All modes</option>{transportModes.map(([m,l])=><option key={m} value={m}>{l}</option>)}</select>}
+              <select aria-label="Sort results" value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">Recommended</option><option value="low">Price by currency</option><option value="fast">Shortest duration</option></select></div>
           </div>
-          {!busy&&source&&<div className={'source-banner '+(source==='demo'?'demo':'')}><span className="source-dot"/>{source==='demo'?'Demo inventory · Prices and schedules are simulated':source==='duffel-test'?'Duffel sandbox · Test offers only':source==='partner'?'Partner inventory · Confirm availability at checkout':'Duffel live search · Availability may change'}</div>}
+          {offline&&<p className="empty">Offline mode · Showing sample journeys only.</p>}
+          {unavailable.length>0&&<p className="empty">Some providers could not be reached: {unavailable.join(', ')}. Other results are shown.</p>}
+          {!busy&&source&&<div className={'source-banner '+(source==='demo'||source==='mixed'?'demo':'')}><span className="source-dot"/>{source==='demo'?'Demo inventory · Prices and schedules are simulated':source==='mixed'?'Mixed sources · Check the label on each option':source==='duffel-test'?'Duffel sandbox · Test offers only':source==='partner'?'Partner inventory · Confirm availability at checkout':'Duffel live search · Availability may change'}</div>}
           {error&&<div className="empty error" role="alert">{error}</div>}
           {!busy&&!error&&!sorted.length&&<div className="empty">No offers returned. Try another route or date.</div>}
-          <div className="journey-list">{sorted.map((o,i)=><article className="journey-card" key={o.id}>
+          <div className="journey-list">{sorted.slice(0,limit).map((o,i)=><article className="journey-card" key={o.id}>
             <div className="journey-icon"><Icon name={o.mode} size={25}/></div>
             <div className="journey-info"><div className="journey-name"><h3>{o.provider}</h3>{i===0&&<span className="best">Option 1</span>}</div>
               <p>{o.origin} <span className="heading-arrow">→</span> {o.destination} · {o.minutes?o.minutes+' min':o.duration||'Duration varies'}</p>
-              <span className="muted">{o.source==='demo'?'Simulated service':o.source==='duffel-test'?'Sandbox flight':'Airline offer'}</span></div>
+              <span className="muted">{transportModes.find(([m])=>m===o.mode)?.[1]} · {o.source==='demo'?'Simulated service':o.source==='duffel-test'?'Sandbox flight':o.source==='partner'?'Partner quote':'Airline offer'}</span></div>
             <div className="journey-price"><small>Total estimate</small><strong>{formatMoney(o.price,o.currency)}</strong></div>
+            <div className="journey-actions"><button className="outline" onClick={()=>setModal({type:'trips',offer:o})}>Add to trip</button>
             {o.source==='demo'?<button className="plan-button" onClick={()=>setModal({type:'book',offer:o})}>Try booking <Icon name="arrow" size={17}/></button>:
             o.source==='partner'?<button className="plan-button" onClick={()=>setModal({type:'partner',offer:o})}>Continue <Icon name="arrow" size={17}/></button>:
             o.source==='duffel-test'&&o.travelers===1?<button className="plan-button" onClick={()=>setModal({type:'checkout',offer:o})}>Test booking</button>:
-            <span className="muted">Quote only</span>}
+            <span className="muted">Quote only</span>}</div>
           </article>)}</div>
+          {sorted.length>limit&&<button className="outline load-more" onClick={()=>setLimit(n=>n+9)}>Show more options</button>}
         </section>
         <aside className="travel-assist"><div className="head-icon"><Icon name="compass"/></div><div><strong>Planning tip</strong><p>{source==='demo'?'These options are examples. Check the provider directory for actual fares, then save quotes to compare them.':sorted.length?'Compare the total price and duration before continuing to the provider.':'Try another date or transport type if no services are available.'}</p></div></aside>
         <ProviderWorkspace query={query} offers={offers}/>
@@ -198,6 +216,7 @@ function App(){
     </main>
     <footer><div className="container">Roam · Mobility Hub</div></footer>
     {notice&&<div className="toast" role="status">{notice}</div>}
+    {modal?.type==='trips'&&<Dialog title="Trip planner" close={()=>setModal(null)}><TripWorkspace offer={modal.offer} onNotice={setNotice}/></Dialog>}
     {modal?.type==='book'&&<Dialog title="Try a demo booking" close={()=>setModal(null)}>
       <p className="muted">This creates a simulated journey. No ticket or payment is made.</p><h3>{modal.offer.origin} → {modal.offer.destination}</h3>
       <p>{modal.offer.provider} · {formatMoney(modal.offer.price,modal.offer.currency)}</p>

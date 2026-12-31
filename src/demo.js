@@ -2,6 +2,7 @@ export const transportModes=[
   ['flight','Flights'],['train','Trains'],['bus','Buses'],['taxi','Taxis'],['bike','Bike rides'],
   ['metro','Metro'],['ferry','Ferries'],['car','Car rental'],['shuttle','Shuttles']
 ]
+export const searchModes=[['all','All modes'],...transportModes]
 const examples={
   flight:[['Skyline Air','Cloudway Air','Horizon Air'],4200,110],
   train:[['Metro Rail','Intercity Express','Regional Rail'],650,240],
@@ -14,6 +15,7 @@ const examples={
   shuttle:[['Airport Shuttle','City Shuttle','Express Shuttle'],250,55]
 }
 export function createDemoOffers(query,makeId=()=>crypto.randomUUID()){
+  if(query.mode==='all')return transportModes.flatMap(([mode])=>createDemoOffers({...query,mode},makeId))
   const [names,base,minutes]=examples[query.mode]
   return names.map((provider,i)=>({
     id:'demo-'+makeId(),provider,mode:query.mode,origin:query.origin,destination:query.destination,

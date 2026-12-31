@@ -22,6 +22,21 @@ export function createApi(env=process.env) {
     }
     try { return JSON.parse(body) } catch { throw new Error('Invalid request data.') }
   }
+  async function searchMode(query) {
+    if (gatewayUrl(env,query.mode)) {
+      const data=await gatewayRequest(env,query.mode,'/search',query)
+      const offers=(data.offers||[]).slice(0,50).map(o=>{
+        const id=env.VERCEL
+          ? 'partner-'+Buffer.from(JSON.stringify({mode:query.mode,offerId:o.id,createdAt:Date.now()})).toString('base64url')
+          : 'partner-'+randomUUID()
+        partnerOffers.set(id,{mode:query.mode,offerId:o.id,createdAt:Date.now()})
+        return {...query,id,provider:String(o.provider),price:Number(o.price),currency:String(o.currency),minutes:Number(o.minutes)||null,source:'partner'}
+      })
+      if (partnerOffers.size>2000) partnerOffers.delete(partnerOffers.keys().next().value)
+      return offers
+    }
+    return query.mode==='flight' && env.DUFFEL_ACCESS_TOKEN ? flightOffers(env,query) : demoOffers(query)
+  }
   return async function api(req,res,next) {
     const path=new URL(req.url,'http://localhost').pathname
     if (!path.startsWith('/api/')) return next ? next() : false
@@ -32,20 +47,15 @@ export function createApi(env=process.env) {
         gateways:modes.filter(mode=>gatewayUrl(env,mode))
       })
       if (req.method==='POST' && path==='/api/search') {
-        const query=validateSearch(await bodyOf(req))
-        let offers
-        if (gatewayUrl(env,query.mode)) {
-          const data=await gatewayRequest(env,query.mode,'/search',query)
-          offers=(data.offers||[]).slice(0,50).map(o=>{
-            const id=env.VERCEL
-              ? 'partner-'+Buffer.from(JSON.stringify({mode:query.mode,offerId:o.id,createdAt:Date.now()})).toString('base64url')
-              : 'partner-'+randomUUID()
-            partnerOffers.set(id,{mode:query.mode,offerId:o.id,createdAt:Date.now()})
-            return {...query,id,provider:String(o.provider),price:Number(o.price),currency:String(o.currency),minutes:Number(o.minutes)||null,source:'partner'}
-          })
-          if (partnerOffers.size>2000) partnerOffers.delete(partnerOffers.keys().next().value)
-        } else offers=query.mode==='flight' && env.DUFFEL_ACCESS_TOKEN ? await flightOffers(env,query) : demoOffers(query)
-        return json(res,200,{offers})
+        const body=await bodyOf(req)
+        if (body.mode==='all') {
+          const query=validateSearch({...body,mode:'flight'})
+          const results=await Promise.allSettled(modes.map(mode=>searchMode({...query,mode})))
+          const offers=results.flatMap(r=>r.status==='fulfilled'?r.value.slice(0,3):[])
+          const unavailable=modes.filter((_,i)=>results[i].status==='rejected')
+          return json(res,200,{offers,unavailable})
+        }
+        return json(res,200,{offers:await searchMode(validateSearch(body))})
       }
       if (req.method==='POST' && path==='/api/partner/checkout') {
         const body=await bodyOf(req)

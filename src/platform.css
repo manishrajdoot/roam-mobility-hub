@@ -101,12 +101,26 @@
 .quote-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid var(--line); font-size:14px }
 .quote-row:first-of-type { margin-top:8px }
 .mode-tabs { scrollbar-width:thin }
+.journey-actions, .backup-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.load-more { margin-top:14px }
+.trip-workspace, .trip-create, .trip-detail { display:grid; gap:13px }
+.trip-create, .trip-detail { padding:14px; border:1px solid var(--line); border-radius:12px }
+.trip-create .primary { justify-self:start }
+.trip-leg { display:flex; gap:10px; align-items:center; border-top:1px solid var(--line); padding:10px 0 }
+.trip-leg > div { flex:1; min-width:0; overflow-wrap:anywhere }
+.trip-leg small { display:block; color:var(--muted) }
+.trip-total { color:var(--green); font-weight:700 }
+.backup-actions { border-top:1px solid var(--line); padding-top:13px }
+.import-label { display:inline-flex; cursor:pointer; position:relative }
+.import-label input { position:absolute; width:1px!important; height:1px!important; opacity:0; padding:0; margin:0 }
+.import-label:focus-within { outline:3px solid #d79242; outline-offset:3px }
 @media(min-width:601px) and (max-width:950px) {
   .hub-header .nav { width:calc(100% - 32px) }
   .hub-header nav { gap:5px }
   .directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
 @media(max-width:600px) {
+  .hub-header nav { flex-wrap:wrap; justify-content:flex-start }
   .hub-header .nav { height:auto; padding:10px 0 7px; flex-wrap:wrap; gap:7px }
   .hub-header nav { width:100%; justify-content:space-between; gap:4px; overflow:visible }
   .hub-header .nav-link { padding:6px 4px; font-size:12px }
