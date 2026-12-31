@@ -7,6 +7,8 @@ import { readSearchLink } from './searchLinks'
 import { InstallApp } from './InstallApp'
 import { ProviderWorkspace } from './ProviderWorkspace'
 import { TripWorkspace } from './TripWorkspace'
+import { TravelTools, ReminderWatcher } from './TravelTools.jsx'
+import { translate } from './language'
 import './styles.css'
 import './platform.css'
 import './workspace.css'
@@ -124,6 +126,8 @@ function TestCheckout({offer,close,onDone}){
   </form>
 }
 function App(){
+  const [lang,setLang]=useState(()=>{try{return localStorage.getItem('roam-language')==='hi'?'hi':'en'}catch{return 'en'}})
+  const t=(key,fallback)=>translate(lang,key,fallback)
   const [form,setForm]=useState(initial),[query,setQuery]=useState(initial)
   const [offers,setOffers]=useState([]),[status,setStatus]=useState(null),[busy,setBusy]=useState(true),[error,setError]=useState('')
   const [bookings,setBookings]=useState(readBookings),[modal,setModal]=useState(null),[notice,setNotice]=useState('')
@@ -131,6 +135,7 @@ function App(){
   const [modeFilter,setModeFilter]=useState('all'),[limit,setLimit]=useState(9)
   const [unavailable,setUnavailable]=useState([]),[offline,setOffline]=useState(false)
   const requestId=useRef(0), resultsRef=useRef(null)
+  useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem('roam-language',lang)}catch{}},[lang])
   useEffect(()=>{
     api('/status').then(setStatus).catch(()=>{})
     const id=++requestId.current
@@ -181,33 +186,35 @@ function App(){
   const sources=[...new Set(offers.map(o=>o.source))]
   const source=sources.length===1?sources[0]:sources.length?'mixed':null
   return <>
+    <ReminderWatcher onNotice={setNotice}/>
     <header className="hub-header"><div className="container nav">
       <a className="brand" href="#top"><span className="brand-icon"><Icon name="compass" size={26}/></span>Roam<span className="brand-dot">.</span></a>
-      <nav aria-label="Main navigation"><button className="nav-link active" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>Explore</button>
-        <button className="nav-link" onClick={()=>setModal({type:'trips'})}>Trip planner</button>
-        <button className="nav-link" onClick={()=>setModal({type:'bookings'})}>My journeys</button>
-        <button className="nav-link" onClick={()=>document.getElementById('providers')?.scrollIntoView({behavior:'smooth'})}>Providers</button>
-        <button className="saved-button" onClick={()=>setModal({type:'feed'})}><Icon name="pin" size={17}/> Live transit</button><InstallApp/></nav>
+      <nav aria-label="Main navigation"><button className="nav-link active" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>{t('explore','Explore')}</button>
+        <button className="nav-link" onClick={()=>setModal({type:'tools'})}>{t('planner','Trip planner')}</button>
+        <button className="nav-link" onClick={()=>setModal({type:'bookings'})}>{t('journeys','My journeys')}</button>
+        <button className="nav-link" onClick={()=>document.getElementById('providers')?.scrollIntoView({behavior:'smooth'})}>{t('providers','Providers')}</button>
+        <button className="saved-button" onClick={()=>setModal({type:'feed'})}><Icon name="pin" size={17}/> {t('transit','Live transit')}</button>
+        <button className="outline language-toggle" onClick={()=>setLang(lang==='hi'?'en':'hi')} aria-label={lang==='hi'?'Switch to English':'हिंदी में बदलें'}>{lang==='hi'?'English':'हिंदी'}</button><InstallApp/></nav>
     </div></header>
     <main id="top">
       <section className="hero hub-hero"><div className="hero-globe-wrap"><GlobeFallback><Suspense fallback={<HeroArt/>}><Globe/></Suspense></GlobeFallback></div>
         <div className="container hero-content"><div className="eyebrow"><span className="eyebrow-line"/> MOBILITY HUB</div>
-          <h1>Every journey,<br/><em>one place.</em></h1><p>Explore flights, rail, buses and city rides in one travel workspace.</p>
+          <h1>{t('heroA','Every journey,')}<br/><em>{t('heroB','one place.')}</em></h1><p>{t('heroText','Explore flights, rail, buses and city rides in one travel workspace.')}</p>
         </div>
       </section>
       <div className="container hub-container">
         <section className="search-panel" aria-label="Transport search">
-          <div className="mode-tabs" role="group" aria-label="Transport type">{modes.map(([id,label])=><button key={id} type="button" className={'mode-tab '+(form.mode===id?'chosen':'')} aria-pressed={form.mode===id} onClick={()=>selectMode(id)}><Icon name={id} size={21}/>{label}</button>)}</div>
+          <div className="mode-tabs" role="group" aria-label="Transport type">{modes.map(([id,label])=><button key={id} type="button" className={'mode-tab '+(form.mode===id?'chosen':'')} aria-pressed={form.mode===id} onClick={()=>selectMode(id)}><Icon name={id} size={21}/>{t(id,label)}</button>)}</div>
           <form onSubmit={search}>
             <div className="route-fields">
-              <label>From<div className="input-icon"><Icon name="pin" size={18}/><input required maxLength="80" value={form.origin} onChange={e=>update('origin',e.target.value)} placeholder="Origin city"/></div></label>
+              <label>{t('from','From')}<div className="input-icon"><Icon name="pin" size={18}/><input required maxLength="80" value={form.origin} onChange={e=>update('origin',e.target.value)} placeholder={t('origin','Origin city')}/></div></label>
               <button type="button" className="swap" aria-label="Swap origin and destination" onClick={()=>setForm(f=>({...f,origin:f.destination,destination:f.origin}))}>⇄</button>
-              <label>To<div className="input-icon"><Icon name="pin" size={18}/><input required maxLength="80" value={form.destination} onChange={e=>update('destination',e.target.value)} placeholder="Destination city"/></div></label>
-              <label>Departure<input type="date" required min={now} value={form.date} onChange={e=>update('date',e.target.value)}/></label>
-              <label>Travelers<input type="number" required min="1" max="9" value={form.travelers} onChange={e=>update('travelers',Number(e.target.value))}/></label>
+              <label>{t('to','To')}<div className="input-icon"><Icon name="pin" size={18}/><input required maxLength="80" value={form.destination} onChange={e=>update('destination',e.target.value)} placeholder={t('destination','Destination city')}/></div></label>
+              <label>{t('departure','Departure')}<input type="date" required min={now} value={form.date} onChange={e=>update('date',e.target.value)}/></label>
+              <label>{t('travelers','Travelers')}<input type="number" required min="1" max="9" value={form.travelers} onChange={e=>update('travelers',Number(e.target.value))}/></label>
             </div>
-            <div className="search-bottom"><span className="hint">{form.mode==='flight'&&status?.flight&&status.flight!=='demo'?'Use IATA airport codes for Duffel, such as DEL and BOM.':'Enter cities to explore routes and available providers.'}</span>
-              <button className="primary" disabled={busy}><Icon name="search" size={18}/>{busy?'Searching…':'Search journeys'}</button></div>
+            <div className="search-bottom"><span className="hint">{form.mode==='flight'&&status?.flight&&status.flight!=='demo'?'Use IATA airport codes for Duffel, such as DEL and BOM.':t('hint','Enter cities to explore routes and available providers.')}</span>
+              <button className="primary" disabled={busy}><Icon name="search" size={18}/>{busy?t('searching','Searching…'):t('search','Search journeys')}</button></div>
           </form>
         </section>
         <DeferredRouteMap query={query} status={status}/>
@@ -243,6 +250,7 @@ function App(){
     </main>
     <footer><div className="container">Roam · Mobility Hub</div></footer>
     {notice&&<div className="toast" role="status">{notice}</div>}
+    {modal?.type==='tools'&&<Dialog title={t('planner','Trip planner')} close={()=>setModal(null)}><TravelTools lang={lang} onNotice={setNotice} initialTab={modal.tab||'smart'}/></Dialog>}
     {modal?.type==='trips'&&<Dialog title="Trip planner" close={()=>setModal(null)}><TripWorkspace offer={modal.offer} onNotice={setNotice}/></Dialog>}
     {modal?.type==='book'&&<Dialog title="Try a demo booking" close={()=>setModal(null)}>
       <p className="muted">This creates a simulated journey. No ticket or payment is made.</p><h3>{modal.offer.origin} → {modal.offer.destination}</h3>
@@ -261,6 +269,7 @@ function App(){
     </Dialog>}
     {modal?.type==='partner-track'&&<Dialog title="Provider tracking" close={()=>setModal(null)}><PartnerTracking id={modal.id}/></Dialog>}
     {modal?.type==='bookings'&&<Dialog title="My journeys" close={()=>setModal(null)}>
+      <button className="outline" onClick={()=>setModal({type:'tools',tab:'wallet'})}>{t('wallet','Travel wallet')}</button>
       {!bookings.length?<div className="empty">Your demo journeys will appear here after a trial booking.</div>:
       <div className="plan-list">{bookings.map(b=><div className="plan-item" key={b.id}><strong>{b.origin} → {b.destination}</strong><p className="muted">{b.id} · {b.source==='partner'?'Partner session':'Demo'} · {b.date}</p>
         <div className="result-tools"><button className="outline" onClick={()=>setModal(b.source==='partner'?{type:'partner-track',id:b.id}:{type:'track',booking:b})}>Track</button><button className="text-button" onClick={()=>setBookings(old=>old.filter(x=>x.id!==b.id))}>Remove</button></div></div>)}</div>}

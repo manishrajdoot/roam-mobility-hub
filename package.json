@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "postbuild": "node scripts/build-guides.js",
-    "test": "node --test server/providers.test.js server/pwa.test.js server/api.test.js src/searchLinks.test.js",
+    "test": "node --test server/providers.test.js server/pwa.test.js server/api.test.js src/searchLinks.test.js src/travelTools.test.js",
     "preview": "vite preview",
     "start": "node --env-file-if-exists=.env server/start.js"
   },

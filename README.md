@@ -38,6 +38,8 @@ These are Roam adapter contracts. Each provider requires its own approved integr
 
 ## Transit and saved plans
 
+The Trip planner includes a local smart planner with budget allocations, day-by-day prompts and transport suggestions. Its overview, travel wallet and reminders are stored on the current device. Calendar reminders can be exported as ICS files. Browser reminders run while the app is open and depend on browser support and permission. The Hindi toggle translates the main search and travel tools. Other screens currently use English.
+
 Set `GTFS_RT_URL` to an authorized GTFS Realtime feed and optionally `GTFS_RT_TOKEN` to its bearer token. Live transit refreshes every 15 seconds. Coverage depends on the feed. Trip plans and manually entered fare notes are stored on the current device. Plans can be exported and imported.
 
 ## Architecture
