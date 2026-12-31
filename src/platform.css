@@ -1,0 +1,82 @@
+.hub-header { background:#fbfcf7; border-bottom:1px solid var(--line) }
+.hub-header .nav { height:70px }
+.hub-header .nav-link.active { color:var(--deep); box-shadow:inset 0 -2px #c48a45 }
+.hub-hero { min-height:290px }
+.hub-hero .hero-content { padding-block:28px 43px }
+.hub-hero h1 { font-size:clamp(48px,5.7vw,76px); margin:10px 0 12px }
+.hub-hero .hero-art-wrap { left:41% }
+.hub-container { position:relative }
+.search-panel { position:relative; margin-top:-22px; background:white; border:1px solid var(--line); border-radius:18px; box-shadow:0 10px 30px #203b3414; padding:17px 23px 19px }
+.mode-tabs { display:flex; gap:6px; border-bottom:1px solid var(--line); padding-bottom:13px; margin-bottom:16px; overflow:auto }
+.mode-tab { display:flex; align-items:center; gap:8px; white-space:nowrap; color:var(--muted); background:#f3f6ef; border:1px solid var(--line); border-radius:10px; padding:9px 15px; font-size:14px; font-weight:650 }
+.mode-tab.chosen { color:white; background:var(--green); border-color:var(--green) }
+.route-fields { display:grid; grid-template-columns:minmax(0,1.4fr) 32px minmax(0,1.4fr) minmax(130px,1fr) minmax(75px,.55fr); align-items:end; gap:10px }
+.swap { border:1px solid var(--line); background:#f2f6ed; color:var(--green); border-radius:50%; width:32px; height:32px; margin-bottom:5px; font-size:19px }
+.search-bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:14px }
+.hub-results { padding-top:30px; padding-bottom:22px }
+.heading-arrow { color:#b77a32 }
+.source-banner, .status-pill { display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:20px; font-size:12px; font-weight:650; color:var(--green); background:#e6f2e4; margin-bottom:14px }
+.source-banner.demo { color:#78551c; background:#fbefd8 }
+.source-dot { width:8px; height:8px; border-radius:50%; background:currentColor }
+.journey-list { display:grid; gap:11px }
+.journey-card { display:flex; align-items:center; gap:17px; padding:17px 19px; border:1px solid var(--line); border-radius:15px; background:white; box-shadow:0 3px 9px #253b3010 }
+.journey-icon { display:grid; place-items:center; flex-shrink:0; background:#e9f2e5; color:var(--green); border-radius:13px; width:49px; height:49px }
+.journey-info { flex:1; min-width:0 }
+.journey-name { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.journey-name h3 { font:500 23px/1.2 Georgia,serif; letter-spacing:-.5px }
+.journey-info p { color:var(--muted); font-size:14px; margin:3px 0 }
+.best { color:var(--green); background:#edf5e8; border-radius:20px; font-size:10px; padding:3px 8px; font-weight:700 }
+.muted { color:var(--muted); font-size:13px }
+.journey-price { min-width:110px; text-align:right }
+.journey-price small { display:block; color:var(--muted); font-size:11px }
+.journey-price strong { font-size:20px; color:var(--green); letter-spacing:-.5px }
+.partner-section { padding:22px 0 35px; border-top:1px solid var(--line) }
+.partner-section h2 { font:500 28px Georgia,serif }
+.partner-section p { margin:5px 0 12px; color:var(--muted); font-size:14px }
+.partner-links { display:flex; flex-wrap:wrap; gap:8px }
+.partner-links a { display:flex; align-items:center; gap:6px; padding:8px 12px; border-radius:9px; border:1px solid var(--line); background:white; color:var(--green); text-decoration:none; font-size:13px; font-weight:650 }
+.modal-inner > p, .modal-inner > h3 { margin-bottom:12px }
+.modal-inner .result-tools { margin-top:13px }
+.tracking h3 { margin:12px 0 }
+.route-track { position:relative; height:7px; border-radius:8px; background:#c9deca; margin:28px 0 12px }
+.route-marker { position:absolute; top:-11px; width:29px; height:29px; border-radius:50%; display:grid; place-items:center; background:var(--green); color:white }
+.track-labels { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin-bottom:15px }
+.feed-list { display:grid; gap:8px; margin-top:12px }
+.feed-row { display:flex; gap:12px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:10px; color:var(--green) }
+.feed-row p, .feed-row small { color:var(--muted); font-size:12px }
+.checkout { display:grid; gap:10px }
+.checkout .budget-row { margin:0 }
+.checkout .budget-row label { width:100px }
+.error { color:#a33c29 }
+@media(max-width:900px) {
+  .route-fields { grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr); }
+  .route-fields > label:nth-last-child(2), .route-fields > label:last-child { grid-column:auto }
+  .route-fields > label:nth-last-child(2) { grid-column:span 2 }
+}
+@media(max-width:600px) {
+  .hub-header .nav { height:60px }
+  .hub-header nav { gap:4px }
+  .hub-header .saved-button { font-size:12px; padding:7px 9px }
+  .hub-header .nav-link { display:block; font-size:12px; padding:7px }
+  .hub-header .nav-link.active { display:none }
+  .hub-hero { min-height:230px }
+  .hub-hero .hero-content { padding-block:23px 37px }
+  .hub-hero h1 { font-size:47px }
+  .hub-hero .hero-art-wrap { left:26% }
+  .search-panel { margin-top:-15px; padding:13px; border-radius:14px }
+  .mode-tabs { gap:5px; padding-bottom:10px; margin-bottom:12px }
+  .mode-tab { padding:7px 10px; font-size:12px; gap:5px }
+  .mode-tab svg { width:17px; height:17px }
+  .route-fields { grid-template-columns:minmax(0,1fr) 32px; gap:8px }
+  .route-fields > label:first-child { grid-column:1 }
+  .route-fields > label:nth-child(3) { grid-column:1 / -1 }
+  .route-fields > label:nth-last-child(2) { grid-column:1 }
+  .route-fields > label:last-child { grid-column:1 / -1 }
+  .search-bottom { flex-direction:column; align-items:stretch }
+  .journey-card { flex-wrap:wrap; gap:10px; padding:13px }
+  .journey-icon { width:38px; height:38px }
+  .journey-info { flex-basis:calc(100% - 50px) }
+  .journey-price { text-align:left; flex:1 }
+  .journey-name h3 { font-size:21px }
+  .hub-results { padding-top:23px }
+}
