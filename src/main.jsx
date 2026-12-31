@@ -1,17 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HeroArt, Icon } from './Illustrations'
-import { transportModes, searchModes, createDemoOffers } from './demo'
+import { transportModes, searchModes } from './demo'
+import { mapsLink } from './geo'
 import { InstallApp } from './InstallApp'
 import { ProviderWorkspace } from './ProviderWorkspace'
 import { TripWorkspace } from './TripWorkspace'
 import './styles.css'
 import './platform.css'
+import './workspace.css'
+
+const Globe=lazy(()=>import('./Globe'))
+const RouteMap=lazy(()=>import('./RouteMap'))
+class GlobeFallback extends React.Component {
+  state={failed:false}
+  static getDerivedStateFromError(){return {failed:true}}
+  render(){return this.state.failed?<HeroArt/>:this.props.children}
+}
 
 const modes=searchModes
 const dateText=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const now=dateText(new Date())
-const initial={mode:'flight',origin:'Delhi',destination:'Mumbai',date:now,travelers:1}
+const initial={mode:'all',origin:'Jaipur',destination:'Delhi',date:now,travelers:1}
 const formatMoney=(n,c)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:c,maximumFractionDigits:2}).format(n)
 async function api(path,body) {
   const response=await fetch('/api'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
@@ -20,8 +30,7 @@ async function api(path,body) {
   return data
 }
 async function searchOffers(query){
-  try{return await api('/search',query)}
-  catch(e){if(e instanceof TypeError)return {offers:createDemoOffers(query),offline:true};throw e}
+  return api('/search',query)
 }
 function readBookings(){
   try {const b=JSON.parse(localStorage.getItem('roam-mobility-bookings')||'[]');return Array.isArray(b)?b:[]} catch{return []}
@@ -165,7 +174,7 @@ function App(){
         <button className="saved-button" onClick={()=>setModal({type:'feed'})}><Icon name="pin" size={17}/> Live transit</button><InstallApp/></nav>
     </div></header>
     <main id="top">
-      <section className="hero hub-hero"><div className="hero-art-wrap"><HeroArt/></div>
+      <section className="hero hub-hero"><div className="hero-globe-wrap"><GlobeFallback><Suspense fallback={<HeroArt/>}><Globe/></Suspense></GlobeFallback></div>
         <div className="container hero-content"><div className="eyebrow"><span className="eyebrow-line"/> MOBILITY HUB</div>
           <h1>Every journey,<br/><em>one place.</em></h1><p>Explore flights, rail, buses and city rides in one travel workspace.</p>
         </div>
@@ -181,10 +190,11 @@ function App(){
               <label>Departure<input type="date" required min={now} value={form.date} onChange={e=>update('date',e.target.value)}/></label>
               <label>Travelers<input type="number" required min="1" max="9" value={form.travelers} onChange={e=>update('travelers',Number(e.target.value))}/></label>
             </div>
-            <div className="search-bottom"><span className="hint">{form.mode==='flight'&&status?.flight!=='demo'&&status?.flight?'Use IATA codes such as DEL and BOM for Duffel.':'Search preview routes across transport types.'}</span>
+            <div className="search-bottom"><span className="hint">{form.mode==='flight'&&status?.flight&&status.flight!=='demo'?'Use IATA airport codes for Duffel, such as DEL and BOM.':'Enter cities to explore routes and available providers.'}</span>
               <button className="primary" disabled={busy}><Icon name="search" size={18}/>{busy?'Searching…':'Search journeys'}</button></div>
           </form>
         </section>
+        <Suspense fallback={<p className="empty">Loading journey map…</p>}><RouteMap query={query} status={status}/></Suspense>
         <section className="results hub-results" ref={resultsRef}>
           <div className="section-top"><div><div className="kicker">JOURNEY OPTIONS</div><h2>{query.origin} <span className="heading-arrow">→</span> {query.destination}</h2>
             <p>{busy?'Searching providers…':sorted.length+' options'} · {query.date} · {query.travelers} traveler{query.travelers===1?'':'s'}</p></div>
@@ -195,7 +205,12 @@ function App(){
           {unavailable.length>0&&<p className="empty">Some providers could not be reached: {unavailable.join(', ')}. Other results are shown.</p>}
           {!busy&&source&&<div className={'source-banner '+(source==='demo'||source==='mixed'?'demo':'')}><span className="source-dot"/>{source==='demo'?'Demo inventory · Prices and schedules are simulated':source==='mixed'?'Mixed sources · Check the label on each option':source==='duffel-test'?'Duffel sandbox · Test offers only':source==='partner'?'Partner inventory · Confirm availability at checkout':'Duffel live search · Availability may change'}</div>}
           {error&&<div className="empty error" role="alert">{error}</div>}
-          {!busy&&!error&&!sorted.length&&<div className="empty">No offers returned. Try another route or date.</div>}
+          {!busy&&!error&&!sorted.length&&<div className="empty">No live quotes are available for this search. Connected providers may be limited. Open a provider to check current availability and fares.</div>}
+          {!busy&&!sorted.length&&<div className="handoff-links">
+            <a className="outline" href={mapsLink(query.origin,query.destination,'transit')} target="_blank" rel="noreferrer">Transit directions ↗</a>
+            <a className="outline" href={mapsLink(query.origin,query.destination,'driving')} target="_blank" rel="noreferrer">Driving directions ↗</a>
+            <a className="outline" href="https://www.google.com/travel/flights" target="_blank" rel="noreferrer">Google Flights ↗</a>
+          </div>}
           <div className="journey-list">{sorted.slice(0,limit).map((o,i)=><article className="journey-card" key={o.id}>
             <div className="journey-icon"><Icon name={o.mode} size={25}/></div>
             <div className="journey-info"><div className="journey-name"><h3>{o.provider}</h3>{i===0&&<span className="best">Option 1</span>}</div>

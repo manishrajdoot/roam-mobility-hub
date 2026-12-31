@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import GtfsRealtimeBindings from 'gtfs-realtime-bindings'
 import { modes, validateSearch, demoOffers, flightOffers, bookTestFlight, gatewayUrl, gatewayRequest } from './providers.js'
 import { createRepository } from './repository.js'
+import { geocode, roadRoute } from './maps.js'
 
 export function createApi(env=process.env) {
   const repository=createRepository(env.ROAM_DATA_DIR||'data',env)
@@ -35,17 +36,20 @@ export function createApi(env=process.env) {
       if (partnerOffers.size>2000) partnerOffers.delete(partnerOffers.keys().next().value)
       return offers
     }
-    return query.mode==='flight' && env.DUFFEL_ACCESS_TOKEN ? flightOffers(env,query) : demoOffers(query)
+    if(query.mode==='flight' && env.DUFFEL_ACCESS_TOKEN)return flightOffers(env,query)
+    return env.ROAM_DEMO_MODE==='true'?demoOffers(query):[]
   }
   return async function api(req,res,next) {
     const path=new URL(req.url,'http://localhost').pathname
     if (!path.startsWith('/api/')) return next ? next() : false
     try {
       if (req.method==='GET' && path==='/api/status') return json(res,200,{
-        modes, flight:env.DUFFEL_ACCESS_TOKEN ? (env.DUFFEL_ACCESS_TOKEN.startsWith('duffel_test_')?'duffel-test':'duffel-live'):'demo',
+        modes, flight:env.DUFFEL_ACCESS_TOKEN ? (env.DUFFEL_ACCESS_TOKEN.startsWith('duffel_test_')?'duffel-test':'duffel-live'):'unconfigured',
         transit:env.GTFS_RT_URL?'configured':'unconfigured',
-        gateways:modes.filter(mode=>gatewayUrl(env,mode))
+        gateways:modes.filter(mode=>gatewayUrl(env,mode)),maps:{routing:Boolean(env.ORS_API_KEY),uberClientId:env.UBER_CLIENT_ID||null}
       })
+      if(req.method==='POST' && path==='/api/maps/geocode')return json(res,200,{places:await geocode(env,(await bodyOf(req)).query)})
+      if(req.method==='POST' && path==='/api/maps/route')return json(res,200,await roadRoute(env,await bodyOf(req)))
       if (req.method==='POST' && path==='/api/search') {
         const body=await bodyOf(req)
         if (body.mode==='all') {
@@ -53,9 +57,11 @@ export function createApi(env=process.env) {
           const results=await Promise.allSettled(modes.map(mode=>searchMode({...query,mode})))
           const offers=results.flatMap(r=>r.status==='fulfilled'?r.value.slice(0,3):[])
           const unavailable=modes.filter((_,i)=>results[i].status==='rejected')
-          return json(res,200,{offers,unavailable})
+          return json(res,200,{offers,unavailable,unconfigured:modes.filter(m=>!gatewayUrl(env,m)&&!(m==='flight'&&env.DUFFEL_ACCESS_TOKEN)&&env.ROAM_DEMO_MODE!=='true')})
         }
-        return json(res,200,{offers:await searchMode(validateSearch(body))})
+        const query=validateSearch(body)
+        const configured=gatewayUrl(env,query.mode)||(query.mode==='flight'&&env.DUFFEL_ACCESS_TOKEN)||env.ROAM_DEMO_MODE==='true'
+        return json(res,200,{offers:await searchMode(query),unconfigured:configured?[]:[query.mode]})
       }
       if (req.method==='POST' && path==='/api/partner/checkout') {
         const body=await bodyOf(req)
@@ -79,6 +85,7 @@ export function createApi(env=process.env) {
         return json(res,200,await gatewayRequest(env,booking.mode,'/tracking/'+encodeURIComponent(booking.reference)))
       }
       if (req.method==='POST' && path==='/api/demo-bookings') {
+        if(env.ROAM_DEMO_MODE!=='true')return json(res,404,{error:'Demo bookings are disabled.'})
         const query=validateSearch(await bodyOf(req))
         const booking={id:'RM-'+randomUUID().slice(0,8).toUpperCase(),...query,createdAt:Date.now(),source:'demo'}
         if (env.VERCEL) {

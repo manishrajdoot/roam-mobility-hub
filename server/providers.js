@@ -33,7 +33,7 @@ async function duffel(env,path,body) {
   return (await response.json()).data
 }
 export async function flightOffers(env,query) {
-  const codes={delhi:'DEL',mumbai:'BOM',bengaluru:'BLR',london:'LHR',paris:'PAR','new york':'NYC'}
+  const codes={jaipur:'JAI',delhi:'DEL',mumbai:'BOM',bengaluru:'BLR',chennai:'MAA',kolkata:'CCU',hyderabad:'HYD',pune:'PNQ',goa:'GOI',london:'LHR',paris:'PAR','new york':'NYC',dubai:'DXB',singapore:'SIN',tokyo:'TYO',sydney:'SYD',toronto:'YTO',berlin:'BER',rome:'ROM',bangkok:'BKK'}
   const code=s=>codes[s.toLowerCase()]||s.toUpperCase()
   if (!/^[A-Z]{3}$/.test(code(query.origin)) || !/^[A-Z]{3}$/.test(code(query.destination))) throw new Error('Flight search requires three-letter IATA codes, such as DEL and BOM.')
   const data=await duffel(env,'/air/offer_requests?return_offers=true',{

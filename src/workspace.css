@@ -1,0 +1,38 @@
+.hub-hero { position:relative; overflow:hidden; background:radial-gradient(ellipse at 75% 52%,#337268 0%,#174b43 37%,#11382f 75%); color:#fff7e6 }
+.hub-hero .hero-content { position:relative; z-index:2; pointer-events:none }
+.hero-globe-wrap { position:absolute; inset:0 5% 0 48%; pointer-events:none }
+.globe-canvas { width:100%; height:100% }
+.hero-globe-wrap > svg { width:100%; height:100% }
+.hub-hero .hero-content p { color:#d1e4d9; max-width:390px }
+.map-workspace { padding:27px 0 22px; border-bottom:1px solid var(--line) }
+.map-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px }
+.map-heading h2 { font:500 clamp(27px,3vw,38px)/1.1 Georgia,serif; letter-spacing:-1px; color:var(--deep); margin:4px 0 0 }
+.gps-status { padding:6px 11px; background:#e6ebe1; border-radius:20px; color:#53665a; font-size:12px; font-weight:650 }
+.gps-status.on { color:#155b44; background:#d8eddb }
+.map-layout { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr); gap:15px; align-items:stretch }
+.map-frame { position:relative; isolation:isolate; overflow:hidden; border-radius:17px; min-height:390px; background:#dbe6d9; border:1px solid var(--line) }
+.leaflet-map { width:100%; height:100%; min-height:390px; z-index:1; font-family:inherit }
+.map-pin span { width:28px; height:28px; border:2px solid white; color:white; display:grid; place-items:center; border-radius:50%; font:700 13px/1 system-ui; box-shadow:0 2px 8px #152d2955 }
+.map-controls { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:19px; border-radius:17px; border:1px solid var(--line); background:#fff; min-width:0 }
+.map-controls strong { font-size:17px; color:var(--deep); overflow-wrap:anywhere }
+.map-controls p { margin:0 }
+.map-controls label { width:100%; font-size:12px; color:var(--muted) }
+.map-controls select { width:100%; margin-top:4px }
+.map-controls .result-tools { gap:6px; flex-wrap:wrap; justify-content:flex-start }
+.map-controls .outline, .map-controls .primary, .handoff-links .outline { font-size:13px; padding:8px 12px }
+.map-link, .handoff-links a { text-decoration:none; display:inline-flex; align-items:center }
+.map-privacy { color:var(--muted); font-size:11px; line-height:1.5 }
+.map-pick { position:absolute; z-index:500; bottom:22px; left:12px; right:12px; padding:9px 12px; border-radius:9px; color:var(--deep); background:white; box-shadow:0 2px 10px #0002; font-size:13px }
+.map-pick button { float:right; border:0; background:transparent; color:var(--green); font-weight:700 }
+.directions-list { width:100%; padding:10px; background:#edf4eb; border-radius:10px; font-size:13px }
+.handoff-links { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 }
+@media(max-width:760px) {
+  .hero-globe-wrap { inset:0 -20% 0 45%; opacity:.7 }
+  .map-layout { grid-template-columns:1fr }
+  .map-frame,.leaflet-map { min-height:300px }
+  .leaflet-map { height:300px }
+}
+@media(max-width:480px) {
+  .hero-globe-wrap { inset:0 -37% 0 45%; opacity:.48 }
+  .map-controls { padding:14px }
+}
