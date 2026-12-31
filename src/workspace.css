@@ -26,6 +26,21 @@
 .map-pick button { float:right; border:0; background:transparent; color:var(--green); font-weight:700 }
 .directions-list { width:100%; padding:10px; background:#edf4eb; border-radius:10px; font-size:13px }
 .handoff-links { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 }
+.handoff-workspace { padding:20px; margin:12px 0; border:1px solid var(--line); border-radius:18px; background:#fff }
+.handoff-heading { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.handoff-heading h3 { font:500 27px/1.2 Georgia,serif; color:var(--deep); margin:5px 0 }
+.handoff-tag { font-size:12px; font-weight:650; color:var(--green); background:#e6f2e4; border-radius:20px; padding:6px 10px; white-space:nowrap }
+.handoff-route { font-weight:700; color:var(--deep); margin:8px 0 4px; user-select:text }
+.handoff-actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 }
+.handoff-actions a { text-decoration:none }
+.handoff-filter { display:block; max-width:240px; margin:13px 0; font-size:13px }
+.handoff-filter select { display:block; width:100%; margin-top:5px }
+.handoff-provider-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:8px; margin-bottom:12px }
+.handoff-provider { display:flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:11px; padding:10px; color:var(--deep); text-decoration:none }
+.handoff-provider:hover { background:#edf4eb }
+.handoff-provider strong,.handoff-provider small { display:block }
+.handoff-provider small { color:var(--muted); font-size:11px }
+.handoff-provider .external { margin-left:auto }
 @media(max-width:760px) {
   .hero-globe-wrap { inset:0 -20% 0 45%; opacity:.7 }
   .map-layout { grid-template-columns:1fr }

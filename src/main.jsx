@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HeroArt, Icon } from './Illustrations'
 import { transportModes, searchModes } from './demo'
-import { mapsLink } from './geo'
+import { ProviderHandoff } from './ProviderHandoff'
 import { InstallApp } from './InstallApp'
 import { ProviderWorkspace } from './ProviderWorkspace'
 import { TripWorkspace } from './TripWorkspace'
@@ -206,11 +206,7 @@ function App(){
           {!busy&&source&&<div className={'source-banner '+(source==='demo'||source==='mixed'?'demo':'')}><span className="source-dot"/>{source==='demo'?'Demo inventory · Prices and schedules are simulated':source==='mixed'?'Mixed sources · Check the label on each option':source==='duffel-test'?'Duffel sandbox · Test offers only':source==='partner'?'Partner inventory · Confirm availability at checkout':'Duffel live search · Availability may change'}</div>}
           {error&&<div className="empty error" role="alert">{error}</div>}
           {!busy&&!error&&!sorted.length&&<div className="empty">No live quotes are available for this search. Connected providers may be limited. Open a provider to check current availability and fares.</div>}
-          {!busy&&!sorted.length&&<div className="handoff-links">
-            <a className="outline" href={mapsLink(query.origin,query.destination,'transit')} target="_blank" rel="noreferrer">Transit directions ↗</a>
-            <a className="outline" href={mapsLink(query.origin,query.destination,'driving')} target="_blank" rel="noreferrer">Driving directions ↗</a>
-            <a className="outline" href="https://www.google.com/travel/flights" target="_blank" rel="noreferrer">Google Flights ↗</a>
-          </div>}
+          {!busy&&<ProviderHandoff key={query.origin+'|'+query.destination+'|'+query.mode} query={query} status={status}/>}
           <div className="journey-list">{sorted.slice(0,limit).map((o,i)=><article className="journey-card" key={o.id}>
             <div className="journey-icon"><Icon name={o.mode} size={25}/></div>
             <div className="journey-info"><div className="journey-name"><h3>{o.provider}</h3>{i===0&&<span className="best">Option 1</span>}</div>
