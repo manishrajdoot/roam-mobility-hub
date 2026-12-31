@@ -1,0 +1,5 @@
+.travel-guides { max-width:1120px; margin:0 auto; padding:24px 20px 35px; color:#23473d; font:16px/1.6 system-ui,sans-serif }
+.travel-guides h2 { font:500 28px/1.2 Georgia,serif; margin:0 0 8px }
+.travel-guides p { margin:0 0 12px }
+.travel-guides nav { display:flex; flex-wrap:wrap; gap:8px }
+.travel-guides a { color:#185b48; background:#e5efe5; border-radius:9px; padding:7px 12px; text-decoration:underline }

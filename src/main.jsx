@@ -21,7 +21,9 @@ class GlobeFallback extends React.Component {
 const modes=searchModes
 const dateText=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const now=dateText(new Date())
-const initial={mode:'all',origin:'Jaipur',destination:'Delhi',date:now,travelers:1}
+const params=new URLSearchParams(window.location.search)
+const initial={mode:modes.some(([id])=>id===params.get('mode'))?params.get('mode'):'all',
+  origin:params.get('from')?.slice(0,80)||'Jaipur',destination:params.get('to')?.slice(0,80)||'Delhi',date:now,travelers:1}
 const formatMoney=(n,c)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:c,maximumFractionDigits:2}).format(n)
 async function api(path,body) {
   const response=await fetch('/api'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
