@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HeroArt, Icon } from './Illustrations'
 import { transportModes, searchModes } from './demo'
 import { ProviderHandoff } from './ProviderHandoff'
+import { readSearchLink } from './searchLinks'
 import { InstallApp } from './InstallApp'
 import { ProviderWorkspace } from './ProviderWorkspace'
 import { TripWorkspace } from './TripWorkspace'
@@ -17,13 +18,26 @@ class GlobeFallback extends React.Component {
   static getDerivedStateFromError(){return {failed:true}}
   render(){return this.state.failed?<HeroArt/>:this.props.children}
 }
+function DeferredRouteMap({query,status}){
+  const host=useRef(null)
+  const [ready,setReady]=useState(false)
+  useEffect(()=>{
+    if(!('IntersectionObserver' in window)){setReady(true);return}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){setReady(true);observer.disconnect()}
+    },{rootMargin:'350px'})
+    observer.observe(host.current)
+    return()=>observer.disconnect()
+  },[])
+  return <div ref={host}>{ready?
+    <Suspense fallback={<p className="map-placeholder" role="status">Loading journey map…</p>}><RouteMap query={query} status={status}/></Suspense>:
+    <p className="map-placeholder">Journey map loads as you scroll.</p>}</div>
+}
 
 const modes=searchModes
 const dateText=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const now=dateText(new Date())
-const params=new URLSearchParams(window.location.search)
-const initial={mode:modes.some(([id])=>id===params.get('mode'))?params.get('mode'):'all',
-  origin:params.get('from')?.slice(0,80)||'Jaipur',destination:params.get('to')?.slice(0,80)||'Delhi',date:now,travelers:1}
+const initial=readSearchLink(window.location.search,now)
 const formatMoney=(n,c)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:c,maximumFractionDigits:2}).format(n)
 async function api(path,body) {
   const response=await fetch('/api'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
@@ -196,7 +210,7 @@ function App(){
               <button className="primary" disabled={busy}><Icon name="search" size={18}/>{busy?'Searching…':'Search journeys'}</button></div>
           </form>
         </section>
-        <Suspense fallback={<p className="empty">Loading journey map…</p>}><RouteMap query={query} status={status}/></Suspense>
+        <DeferredRouteMap query={query} status={status}/>
         <section className="results hub-results" ref={resultsRef}>
           <div className="section-top"><div><div className="kicker">JOURNEY OPTIONS</div><h2>{query.origin} <span className="heading-arrow">→</span> {query.destination}</h2>
             <p>{busy?'Searching providers…':sorted.length+' options'} · {query.date} · {query.travelers} traveler{query.travelers===1?'':'s'}</p></div>

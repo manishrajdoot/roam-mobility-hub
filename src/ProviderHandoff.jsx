@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { catalog } from './catalog'
 import { transportModes } from './demo'
 import { cityPoint, mapsLink, uberLink } from './geo'
+import { searchLink } from './searchLinks'
 import { Icon } from './Illustrations'
 
 export function ProviderHandoff({query,status}){
@@ -19,6 +20,10 @@ export function ProviderHandoff({query,status}){
     try{await navigator.clipboard.writeText(routeText);setCopyState('Route copied')}
     catch{setCopyState('Copy unavailable. Select the route text above to copy it.')}
   }
+  async function shareRoute(){
+    try{await navigator.clipboard.writeText(searchLink(window.location.origin,query));setCopyState('Roam search link copied')}
+    catch{setCopyState('Unable to copy the link in this browser.')}
+  }
   return <section className="handoff-workspace" aria-labelledby="handoffTitle">
     <div className="handoff-heading">
       <div><div className="kicker">PROVIDER WORKSPACE</div><h3 id="handoffTitle">Continue with a provider</h3></div>
@@ -30,6 +35,7 @@ export function ProviderHandoff({query,status}){
       <a className="primary" href={mapsLink(query.origin,query.destination,'transit')} target="_blank" rel="noreferrer">Transit directions ↗</a>
       <a className="outline" href={mapsLink(query.origin,query.destination,'driving')} target="_blank" rel="noreferrer">Driving directions ↗</a>
       <button className="outline" onClick={copyRoute}>Copy route</button>
+      <button className="outline" onClick={shareRoute}>Copy search link</button>
     </div>
     {copyState&&<p className="muted" role="status">{copyState}</p>}
     <label className="handoff-filter">Transport
